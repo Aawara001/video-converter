@@ -1,0 +1,22 @@
+# Ignore real secret files
+notification-service/manifest/secret.yaml
+converter-service/manifest/secret.yaml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editors
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+
+# AWS / K8s
+kubeconfig
+*.pem

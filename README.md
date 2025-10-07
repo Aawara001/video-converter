@@ -1,10 +1,11 @@
 # Devops Project: video-converter
+
 Converting mp4 videos to mp3 in a microservices architecture.
 
 ## Architecture
 
 <p align="center">
-  <img src="./Project documentation/ProjectArchitecture.png" width="600" title="Architecture" alt="Architecture">
+  <img src="./Project-docs/ProjectArchitecture.png" width="600" title="Architecture" alt="Architecture">
   </p>
 
 ## Deploying a Python-based Microservice Application on AWS EKS
@@ -40,33 +41,36 @@ Follow these steps to deploy your microservice application:
 3. **Create Queues in RabbitMQ:** Before deploying the `converter-module`, create two queues in RabbitMQ: `mp3` and `video`.
 
 4. **Deploy Microservices:**
+
    - **auth-server:** Navigate to the `auth-server` manifest folder and apply the configuration.
    - **gateway-server:** Deploy the `gateway-server`.
    - **converter-module:** Deploy the `converter-module`. Make sure to provide your email and password in `converter/manifest/secret.yaml`.
    - **notification-server:** Configure email for notifications and two-factor authentication (2FA).
 
 5. **Application Validation:** Verify the status of all components by running:
+
    ```bash
    kubectl get all
    ```
 
-6. **Destroying the Infrastructure** 
-
+6. **Destroying the Infrastructure**
 
 ### Low Level Steps
 
 #### Cluster Creation
 
 1. **Log in to AWS Console:**
+
    - Access the AWS Management Console with your AWS account credentials.
 
 2. **Create eksCluster IAM Role**
+
    - Follow the steps mentioned in [this](https://docs.aws.amazon.com/eks/latest/userguide/service_IAM_role.html) documentation using root user
    - After creating it will look like this:
 
-   <p align="center">
-  <img src="./Project documentation/ekscluster_role.png" width="600" title="ekscluster_role" alt="ekscluster_role">
-  </p>
+    <p align="center">
+   <img src="./Project documentation/ekscluster_role.png" width="600" title="ekscluster_role" alt="ekscluster_role">
+   </p>
 
    - Please attach `AmazonEKS_CNI_Policy` explicitly if it is not attached by default
 
@@ -75,16 +79,18 @@ Follow these steps to deploy your microservice application:
    - Please note that you do NOT need to configure any VPC CNI policy mentioned after step 5.e under Creating the Amazon EKS node IAM role
    - Simply attach the following policies to your role once you have created `AmazonEKS_CNI_Policy` , `AmazonEBSCSIDriverPolicy` , `AmazonEC2ContainerRegistryReadOnly`
      incase it is not attached by default
-   - Your AmazonEKSNodeRole will look like this: 
+   - Your AmazonEKSNodeRole will look like this:
 
 <p align="center">
   <img src="./Project documentation/node_iam.png" width="600" title="Node_IAM" alt="Node_IAM">
   </p>
 
 4. **Open EKS Dashboard:**
+
    - Navigate to the Amazon EKS service from the AWS Console dashboard.
 
 5. **Create EKS Cluster:**
+
    - Click "Create cluster."
    - Choose a name for your cluster.
    - Configure networking settings (VPC, subnets).
@@ -92,6 +98,7 @@ Follow these steps to deploy your microservice application:
    - Review and create the cluster.
 
 6. **Cluster Creation:**
+
    - Wait for the cluster to provision, which may take several minutes.
 
 7. **Cluster Ready:**
@@ -114,20 +121,30 @@ Follow these steps to deploy your microservice application:
   </p>
 
 #### Enable EBS CSI Addon
+
 1. enable addon `ebs csi` this is for enabling pvcs once cluster is created
 
 <p align="center">
   <img src="./Project documentation/ebs_addon.png" width="600" title="ebs_addon" alt="ebs_addon">
   </p>
 
+## 🔐 Secrets Setup
+
+Before deploying, create your own secret file:
+
+```bash
+cp notification-service/manifest/secret.yaml.example notification-service/manifest/secret.yaml
+
 #### Deploying your application on EKS Cluster
 
 1. Clone the code from this repository.
 
 2. Set the cluster context:
-   ```
-   aws eks update-kubeconfig --name <cluster_name> --region <aws_region>
-   ```
+```
+
+aws eks update-kubeconfig --name <cluster_name> --region <aws_region>
+
+```
 
 ### Commands
 
@@ -139,14 +156,18 @@ Here are some essential Kubernetes commands for managing your deployment:
 To install MongoDB, set the database username and password in `values.yaml`, then navigate to the MongoDB Helm chart folder and run:
 
 ```
+
 cd Helm_charts/MongoDB
 helm install mongo .
+
 ```
 
 Connect to the MongoDB instance using:
 
 ```
+
 mongosh mongodb://<username>:<pwd>@<nodeip>:30005/mp3s?authSource=admin
+
 ```
 
 ### PostgreSQL
@@ -154,14 +175,18 @@ mongosh mongodb://<username>:<pwd>@<nodeip>:30005/mp3s?authSource=admin
 Set the database username and password in `values.yaml`. Install PostgreSQL from the PostgreSQL Helm chart folder and initialize it with the queries in `init.sql`. For PowerShell users:
 
 ```
+
 cd ..
 cd Postgres
 helm install postgres .
+
 ```
 
 Connect to the Postgres database and copy all the queries from the "init.sql" file.
 ```
+
 psql 'postgres://<username>:<pwd>@<nodeip>:30003/authdb'
+
 ```
 
 ### RabbitMQ
@@ -169,7 +194,9 @@ psql 'postgres://<username>:<pwd>@<nodeip>:30003/authdb'
 Deploy RabbitMQ by running:
 
 ```
+
 helm install rabbitmq .
+
 ```
 
 Ensure you have created two queues in RabbitMQ named `mp3` and `video`. To create queues, visit `<nodeIp>:30004>` and use default username `guest` and password `guest`
@@ -179,36 +206,46 @@ Ensure you have created two queues in RabbitMQ named `mp3` and `video`. To creat
 ### Apply the manifest file for each microservice:
 
 - **Auth Service:**
-  ```
-  cd auth-service/manifest
-  kubectl apply -f .
-  ```
+```
+
+cd auth-service/manifest
+kubectl apply -f .
+
+```
 
 - **Gateway Service:**
-  ```
-  cd gateway-service/manifest
-  kubectl apply -f .
-  ```
+```
+
+cd gateway-service/manifest
+kubectl apply -f .
+
+```
 
 - **Converter Service:**
-  ```
-  cd converter-service/manifest
-  kubectl apply -f .
-  ```
+```
+
+cd converter-service/manifest
+kubectl apply -f .
+
+```
 
 - **Notification Service:**
-  ```
-  cd notification-service/manifest
-  kubectl apply -f .
-  ```
+```
+
+cd notification-service/manifest
+kubectl apply -f .
+
+```
 
 ### Application Validation
 
 After deploying the microservices, verify the status of all components by running:
 
 ```
+
 kubectl get all
-```
+
+````
 
 ### Notification Configuration
 
@@ -239,22 +276,24 @@ Run the application through the following API calls:
 - **Login Endpoint**
   ```http request
   POST http://nodeIP:30002/login
-  ```
+````
 
-  ```console
-  curl -X POST http://nodeIP:30002/login -u <email>:<password>
-  ``` 
-  Expected output: success!
+```console
+curl -X POST http://nodeIP:30002/login -u <email>:<password>
+```
+
+Expected output: success!
 
 - **Upload Endpoint**
+
   ```http request
   POST http://nodeIP:30002/upload
   ```
 
   ```console
    curl -X POST -F 'file=@./video.mp4' -H 'Authorization: Bearer <JWT Token>' http://nodeIP:30002/upload
-  ``` 
-  
+  ```
+
   Check if you received the ID on your email.
 
 - **Download Endpoint**
@@ -263,7 +302,7 @@ Run the application through the following API calls:
   ```
   ```console
    curl --output video.mp3 -X GET -H 'Authorization: Bearer <JWT Token>' "http://nodeIP:30002/download?fid=<Generated fid>"
-  ``` 
+  ```
 
 ## Destroying the Infrastructure
 
